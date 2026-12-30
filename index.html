@@ -1,213 +1,336 @@
 
 <!DOCTYPE html>
 <html lang="pt-BR">
-
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rem AI</title>
 
-  <title>Rem AI</title>
+<style>
+* {
+  box-sizing: border-box;
+}
 
-  <style>
-    * {
-      box-sizing: border-box;
-    }
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 18px;
+  background: linear-gradient(145deg,#101b32,#263b60);
+  color: white;
+  font-family: Arial, sans-serif;
+}
 
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background: linear-gradient(160deg, #101b32, #263b60);
-      color: white;
-      font-family: Arial, sans-serif;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 18px;
-    }
+.app {
+  max-width: 440px;
+  margin: auto;
+  background: #17243a;
+  border: 1px solid #496080;
+  border-radius: 22px;
+  padding: 20px;
+  text-align: center;
+}
 
-    .app {
-      width: 100%;
-      max-width: 420px;
-      text-align: center;
-      background: #17243a;
-      border: 1px solid #496080;
-      border-radius: 22px;
-      padding: 22px;
-    }
+h1 {
+  color: #a9d8ff;
+  margin-bottom: 5px;
+}
 
-    h1 {
-      color: #a9d8ff;
-      margin-bottom: 5px;
-    }
+.subtitle {
+  color: #a9bdd5;
+  font-size: 14px;
+}
 
-    .character {
-      height: 310px;
-      border-radius: 16px;
-      background: #243957;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 18px 0;
-      padding: 20px;
-      color: #c8d9ed;
-      overflow: hidden;
-    }
+.character {
+  height: 290px;
+  margin: 20px 0;
+  background: linear-gradient(145deg,#243957,#344e70);
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
 
-    .character img {
-      max-height: 100%;
-      max-width: 100%;
-      object-fit: contain;
-    }
+.character img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
 
-    .message {
-      min-height: 48px;
-      padding: 12px;
-      background: #243957;
-      border-radius: 12px;
-      margin-bottom: 14px;
-    }
+.placeholder {
+  color: #d5e7fa;
+  padding: 20px;
+}
 
-    button {
-      border: 0;
-      border-radius: 12px;
-      padding: 12px 15px;
-      margin: 4px;
-      background: #8dcaff;
-      color: #10233b;
-      font-weight: bold;
-      cursor: pointer;
-    }
+.placeholder .symbol {
+  font-size: 65px;
+  margin-bottom: 12px;
+}
 
-    input {
-      width: 100%;
-      padding: 13px;
-      border-radius: 10px;
-      border: 0;
-      margin: 8px 0;
-      font-size: 16px;
-    }
+.status {
+  background: #243957;
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 14px;
+  color: #d8eaff;
+  font-size: 14px;
+}
 
-  </style>
+.chat {
+  height: 190px;
+  overflow-y: auto;
+  text-align: left;
+  padding: 12px;
+  background: #101b32;
+  border-radius: 12px;
+  margin-bottom: 12px;
+}
+
+.bubble {
+  padding: 11px;
+  border-radius: 12px;
+  margin-bottom: 9px;
+  max-width: 90%;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.rem {
+  background: #263e5d;
+  color: white;
+}
+
+.user {
+  background: #8dcaff;
+  color: #10233b;
+  margin-left: auto;
+}
+
+input {
+  width: 100%;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid #496080;
+  background: #243957;
+  color: white;
+  font-size: 16px;
+  margin-bottom: 10px;
+}
+
+input::placeholder {
+  color: #b6c7da;
+}
+
+button {
+  border: none;
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin: 4px;
+  background: #8dcaff;
+  color: #10233b;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:active {
+  opacity: 0.75;
+}
+
+.voice {
+  background: #b5a5ff;
+}
+
+.small {
+  font-size: 12px;
+  color: #9eb5ce;
+  margin-top: 16px;
+}
+</style>
 </head>
 
 <body>
 
-  <main class="app">
+<main class="app">
 
-    <h1>Rem AI</h1>
+  <h1>Rem AI</h1>
+  <p class="subtitle">Sua assistente virtual</p>
 
-    <p>Sua assistente virtual</p>
+  <section class="character">
 
-    <div class="character">
-
-      <span id="characterText">
-        Aqui ficará a imagem original da Rem.
-      </span>
-
-      <img
-        id="remImage"
-        src="rem-neutral.png"
-        alt="Rem de Re:Zero"
-        hidden
-      >
-
+    <div class="placeholder" id="placeholder">
+      <div class="symbol">💙</div>
+      <strong>Rem está esperando...</strong>
+      <p>A imagem original será adicionada aqui.</p>
     </div>
 
-    <div class="message" id="message">
-      Olá! Eu sou a Rem. Como posso ajudar?
+    <img id="remImage" src="rem-neutral.png"
+      alt="Rem" hidden>
+
+  </section>
+
+  <div class="status" id="status">
+    Rem está disponível para conversar.
+  </div>
+
+  <section class="chat" id="chat">
+
+    <div class="bubble rem">
+      Olá! Eu sou a Rem. Vamos conversar?
     </div>
 
-    <button onclick="speak()">
-      Ouvir Rem
+  </section>
+
+  <input
+    id="question"
+    type="text"
+    placeholder="Digite sua mensagem..."
+  >
+
+  <button onclick="sendMessage()">
+    Enviar mensagem
+  </button>
+
+  <div>
+    <button class="voice" onclick="startListening()">
+      🎤 Falar com Rem
     </button>
 
-    <div>
-
-      <button onclick="changeExpression('happy')">
-        Feliz
-      </button>
-
-      <button onclick="changeExpression('sad')">
-        Triste
-      </button>
-
-      <button onclick="changeExpression('angry')">
-        Irritada
-      </button>
-
-      <button onclick="changeExpression('neutral')">
-        Normal
-      </button>
-
-    </div>
-
-    <input
-      id="question"
-      placeholder="Converse com a Rem..."
-    >
-
-    <button onclick="sendMessage()">
-      Enviar
+    <button onclick="stopListening()">
+      Parar microfone
     </button>
+  </div>
 
-  </main>
+  <div>
+    <button onclick="speakLastMessage()">
+      🔊 Ouvir resposta
+    </button>
+  </div>
 
-  <script>
+  <p class="small">
+    Rem AI • Projeto em desenvolvimento
+  </p>
 
-    function changeExpression(expression) {
+</main>
 
-      const image = document.getElementById("remImage");
-      const text = document.getElementById("characterText");
+<script>
 
-      image.hidden = false;
-      text.hidden = true;
+let lastMessage = "Olá! Eu sou a Rem. Vamos conversar?";
 
-      image.onload = function() {
-        image.hidden = false;
-        text.hidden = true;
-      };
+function addMessage(text, type) {
+  const chat = document.getElementById("chat");
 
-      image.onerror = function() {
-        image.hidden = true;
-        text.hidden = false;
-      };
+  const bubble = document.createElement("div");
+  bubble.className = "bubble " + type;
+  bubble.textContent = text;
 
-      image.src = "rem-" + expression + ".png";
+  chat.appendChild(bubble);
+  chat.scrollTop = chat.scrollHeight;
+}
 
-      document.getElementById("message").textContent =
-        "Expressão selecionada: " + expression;
+function sendMessage() {
 
-    }
+  const input = document.getElementById("question");
+  const message = input.value.trim();
 
-    function speak() {
+  if (!message) return;
 
-      const text =
-        document.getElementById("message").textContent;
+  addMessage(message, "user");
 
-      const voice = new SpeechSynthesisUtterance(text);
+  input.value = "";
 
-      voice.lang = "pt-BR";
-      voice.rate = 0.9;
+  const response =
+    "Recebi sua mensagem! Meu sistema de inteligência artificial ainda está sendo conectado. Em breve poderemos conversar de verdade!";
 
-      speechSynthesis.cancel();
-      speechSynthesis.speak(voice);
+  addMessage(response, "rem");
 
-    }
+  lastMessage = response;
 
-    function sendMessage() {
+}
 
-      const input = document.getElementById("question");
+function speakLastMessage() {
 
-      if (!input.value.trim()) return;
+  if (!("speechSynthesis" in window)) {
+    alert("Seu navegador não suporta reprodução de voz.");
+    return;
+  }
 
-      document.getElementById("message").textContent =
-        "Você disse: " + input.value;
+  speechSynthesis.cancel();
 
-      input.value = "";
+  const voice = new SpeechSynthesisUtterance(lastMessage);
 
-    }
+  voice.lang = "pt-BR";
+  voice.rate = 0.95;
+  voice.pitch = 1.15;
 
-  </script>
+  speechSynthesis.speak(voice);
+
+}
+
+let recognition = null;
+
+function startListening() {
+
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    alert("Reconhecimento de voz não disponível neste navegador.");
+    return;
+  }
+
+  if (recognition) {
+    recognition.stop();
+  }
+
+  recognition = new SpeechRecognition();
+
+  recognition.lang = "pt-BR";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+
+  recognition.onstart = function() {
+    document.getElementById("status").textContent =
+      "Estou ouvindo você...";
+  };
+
+  recognition.onresult = function(event) {
+
+    const message =
+      event.results[0][0].transcript;
+
+    document.getElementById("question").value = message;
+
+    sendMessage();
+
+  };
+
+  recognition.onerror = function() {
+    document.getElementById("status").textContent =
+      "Não consegui ouvir. Tente novamente.";
+  };
+
+  recognition.onend = function() {
+    document.getElementById("status").textContent =
+      "Rem está disponível para conversar.";
+  };
+
+  recognition.start();
+
+}
+
+function stopListening() {
+
+  if (recognition) {
+    recognition.stop();
+  }
+
+  document.getElementById("status").textContent =
+    "Microfone pausado.";
+
+}
+
+</script>
 
 </body>
 </html>
