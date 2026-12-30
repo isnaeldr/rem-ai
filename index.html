@@ -1,0 +1,213 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Rem AI</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(160deg, #101b32, #263b60);
+      color: white;
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 18px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+      background: #17243a;
+      border: 1px solid #496080;
+      border-radius: 22px;
+      padding: 22px;
+    }
+
+    h1 {
+      color: #a9d8ff;
+      margin-bottom: 5px;
+    }
+
+    .character {
+      height: 310px;
+      border-radius: 16px;
+      background: #243957;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 18px 0;
+      padding: 20px;
+      color: #c8d9ed;
+      overflow: hidden;
+    }
+
+    .character img {
+      max-height: 100%;
+      max-width: 100%;
+      object-fit: contain;
+    }
+
+    .message {
+      min-height: 48px;
+      padding: 12px;
+      background: #243957;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 15px;
+      margin: 4px;
+      background: #8dcaff;
+      color: #10233b;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px;
+      border-radius: 10px;
+      border: 0;
+      margin: 8px 0;
+      font-size: 16px;
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <main class="app">
+
+    <h1>Rem AI</h1>
+
+    <p>Sua assistente virtual</p>
+
+    <div class="character">
+
+      <span id="characterText">
+        Aqui ficará a imagem original da Rem.
+      </span>
+
+      <img
+        id="remImage"
+        src="rem-neutral.png"
+        alt="Rem de Re:Zero"
+        hidden
+      >
+
+    </div>
+
+    <div class="message" id="message">
+      Olá! Eu sou a Rem. Como posso ajudar?
+    </div>
+
+    <button onclick="speak()">
+      Ouvir Rem
+    </button>
+
+    <div>
+
+      <button onclick="changeExpression('happy')">
+        Feliz
+      </button>
+
+      <button onclick="changeExpression('sad')">
+        Triste
+      </button>
+
+      <button onclick="changeExpression('angry')">
+        Irritada
+      </button>
+
+      <button onclick="changeExpression('neutral')">
+        Normal
+      </button>
+
+    </div>
+
+    <input
+      id="question"
+      placeholder="Converse com a Rem..."
+    >
+
+    <button onclick="sendMessage()">
+      Enviar
+    </button>
+
+  </main>
+
+  <script>
+
+    function changeExpression(expression) {
+
+      const image = document.getElementById("remImage");
+      const text = document.getElementById("characterText");
+
+      image.hidden = false;
+      text.hidden = true;
+
+      image.onload = function() {
+        image.hidden = false;
+        text.hidden = true;
+      };
+
+      image.onerror = function() {
+        image.hidden = true;
+        text.hidden = false;
+      };
+
+      image.src = "rem-" + expression + ".png";
+
+      document.getElementById("message").textContent =
+        "Expressão selecionada: " + expression;
+
+    }
+
+    function speak() {
+
+      const text =
+        document.getElementById("message").textContent;
+
+      const voice = new SpeechSynthesisUtterance(text);
+
+      voice.lang = "pt-BR";
+      voice.rate = 0.9;
+
+      speechSynthesis.cancel();
+      speechSynthesis.speak(voice);
+
+    }
+
+    function sendMessage() {
+
+      const input = document.getElementById("question");
+
+      if (!input.value.trim()) return;
+
+      document.getElementById("message").textContent =
+        "Você disse: " + input.value;
+
+      input.value = "";
+
+    }
+
+  </script>
+
+</body>
+</html>
