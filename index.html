@@ -123,25 +123,26 @@ placeholder="Digite sua mensagem...">
 </div>
 
 <script>
+
+let ultimaResposta = "Olá! Que bom conversar com você!";
+let chamadaAtiva = false;
+let falando = false;
+let reconhecimento = null;
+let temporizadorGesto = null;
+let expressaoAtual = "feliz";
+let piscando = false;
+
 const rem = document.getElementById("rem");
 const chat = document.getElementById("chat");
 const campo = document.getElementById("mensagem");
 const statusEl = document.getElementById("status");
 const botaoChamada = document.getElementById("chamada");
 
-let ultimaResposta = "Olá! Que bom ter você aqui!";
-let chamadaAtiva = false;
-let falando = false;
-let reconhecimento = null;
-let intervaloGestos = null;
-let expressaoAtual = "feliz";
-let piscando = false;
-
 const gestos = [
-  "gesto_01.png","gesto_02.png",
-  "gesto_03.png","gesto_04.png",
-  "gesto_05.png","gesto_06.png",
-  "gesto_07.png","gesto_08.png"
+  "gesto_01.png", "gesto_02.png",
+  "gesto_03.png", "gesto_04.png",
+  "gesto_05.png", "gesto_06.png",
+  "gesto_07.png", "gesto_08.png"
 ];
 
 function imagem(nome) {
@@ -150,51 +151,51 @@ function imagem(nome) {
 
 function expressao(nome) {
   expressaoAtual = nome;
-  if (!piscando && !falando) imagem(nome + ".png");
+  if (!falando && !piscando) imagem(nome + ".png");
 }
 
 function piscar() {
-  if (falando || piscando) return;
+  if (piscando || falando) return;
+
   piscando = true;
   imagem("piscando.png");
 
   setTimeout(() => {
     piscando = false;
     if (!falando) imagem(expressaoAtual + ".png");
-  }, 180);
+  }, 250);
 }
 
 function piscadasNaturais() {
-  const proxima = 2500 + Math.random() * 3500;
   setTimeout(() => {
     piscar();
     piscadasNaturais();
-  }, proxima);
+  }, 2500 + Math.random() * 4000);
 }
 piscadasNaturais();
 
 function escolherExpressao(texto) {
   const t = texto.toLowerCase();
 
-  if (/obrigad|amo|gosto|feliz|legal|ótim|bom/.test(t))
-    return "feliz";
+  if (/triste|sozinh|difícil|mal|problema|chorei/.test(t))
+    return "triste";
 
   if (/raiva|irritad|chatead|discordo|não gostei/.test(t))
     return "irritada";
 
-  if (/triste|sozinh|difícil|mal|problema/.test(t))
-    return "triste";
-
-  if (/vergonh|bonita|linda|fofa/.test(t))
+  if (/vergonh|linda|bonita|fofa|elogio/.test(t))
     return "envergonhada";
 
-  if (/surpres|sério|nossa|uau/.test(t))
+  if (/surpres|sério|nossa|uau|inacreditável/.test(t))
     return "surpresa";
 
-  if (/pens|por quê|como assim|será/.test(t))
+  if (/pens|por quê|como assim|será|talvez/.test(t))
     return "pensativa";
 
-  return "feliz";
+  if (/obrigad|feliz|legal|ótim|bom|amo|gosto/.test(t))
+    return "feliz";
+
+  return "pensativa";
 }
 
 function responder(texto) {
@@ -205,10 +206,7 @@ function responder(texto) {
     return "Olá! Que bom conversar com você! 💙";
 
   if (/como você está|tudo bem/.test(t))
-    return "Estou bem! E estou pronta para conversar com você!";
-
-  if (/rem/.test(t))
-    return "Sim? Estou ouvindo você!";
+    return "Estou bem! E você, como está?";
 
   if (/obrigad/.test(t))
     return "Não precisa agradecer! Fico feliz em ajudar!";
@@ -219,7 +217,14 @@ function responder(texto) {
   if (/tchau|até mais/.test(t))
     return "Até mais! Estarei aqui quando voltar!";
 
-  return "Entendi! Me conta mais sobre isso. Quero compreender melhor o que você está dizendo!";
+  return "Entendi! Me conta mais sobre isso. Quero compreender melhor!";
+}
+
+function escapar(texto) {
+  return texto.replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;",
+    '"': "&quot;", "'": "&#039;"
+  })[c]);
 }
 
 function mostrarMensagem(usuario, resposta) {
@@ -228,17 +233,38 @@ function mostrarMensagem(usuario, resposta) {
     "<br><br><strong>Rem:</strong> " + escapar(resposta);
 }
 
-function escapar(texto) {
-  return texto.replace(/[&<>"']/g, c => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",
-    '"':"&quot;","'":"&#039;"
-  })[c]);
+function pararGestos() {
+  clearTimeout(temporizadorGesto);
+}
+
+function proximoGesto() {
+  if (!falando) return;
+
+  const gesto = gestos[Math.floor(Math.random() * gestos.length)];
+  imagem(gesto);
+
+  temporizadorGesto = setTimeout(() => {
+    if (!falando) return;
+    imagem("falando.png");
+
+    temporizadorGesto = setTimeout(proximoGesto,
+      1000 + Math.random() * 700);
+  }, 650);
+}
+
+function finalizarFala() {
+  falando = false;
+  pararGestos();
+  imagem(expressaoAtual + ".png");
+
+  if (chamadaAtiva) iniciarEscuta();
 }
 
 function falar(texto) {
   if (!("speechSynthesis" in window)) return;
 
   speechSynthesis.cancel();
+
   if (reconhecimento) {
     try { reconhecimento.stop(); } catch(e) {}
   }
@@ -246,29 +272,13 @@ function falar(texto) {
   ultimaResposta = texto;
   falando = true;
   imagem("falando.png");
-
-  intervaloGestos = setInterval(() => {
-    const gesto = gestos[Math.floor(Math.random() * gestos.length)];
-    imagem(gesto);
-  }, 1800);
+  proximoGesto();
 
   const voz = new SpeechSynthesisUtterance(texto);
   voz.lang = "pt-BR";
   voz.rate = 1;
-
-  voz.onend = () => {
-    falando = false;
-    clearInterval(intervaloGestos);
-    imagem(expressaoAtual + ".png");
-    if (chamadaAtiva) iniciarEscuta();
-  };
-
-  voz.onerror = () => {
-    falando = false;
-    clearInterval(intervaloGestos);
-    imagem(expressaoAtual + ".png");
-    if (chamadaAtiva) iniciarEscuta();
-  };
+  voz.onend = finalizarFala;
+  voz.onerror = finalizarFala;
 
   speechSynthesis.speak(voz);
 }
@@ -302,10 +312,10 @@ if (Reconhecedor) {
 
   reconhecimento.onresult = evento => {
     const resultado = evento.results[evento.results.length - 1];
-    if (!resultado.isFinal) return;
+    if (!resultado.isFinal || !chamadaAtiva) return;
 
     const texto = resultado[0].transcript.trim();
-    if (!texto || !chamadaAtiva) return;
+    if (!texto) return;
 
     const resposta = responder(texto);
     mostrarMensagem(texto, resposta);
@@ -332,20 +342,20 @@ function iniciarEscuta() {
 
 function alternarChamada() {
   if (!reconhecimento) {
-    alert("O reconhecimento de voz não está disponível neste navegador. Tente o Google Chrome.");
+    alert("Reconhecimento de voz não disponível. Tente o Chrome.");
     return;
   }
 
   chamadaAtiva = !chamadaAtiva;
 
   if (chamadaAtiva) {
-    iniciarEscuta();
     statusEl.textContent = "● Chamada ativa";
+    iniciarEscuta();
   } else {
     try { reconhecimento.stop(); } catch(e) {}
     speechSynthesis.cancel();
     falando = false;
-    clearInterval(intervaloGestos);
+    pararGestos();
     imagem(expressaoAtual + ".png");
     statusEl.textContent = "● Online";
   }
@@ -357,8 +367,10 @@ function atualizarBotao() {
   botaoChamada.textContent = chamadaAtiva
     ? "⏹ Encerrar chamada"
     : "🎙️ Iniciar chamada";
+
   botaoChamada.classList.toggle("ativa", chamadaAtiva);
 }
+
 </script>
 </body>
 </html>
