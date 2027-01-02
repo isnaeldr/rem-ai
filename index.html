@@ -7,16 +7,14 @@
 <title>Rem AI 💙</title>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
   min-height: 100vh;
-  background: linear-gradient(160deg, #101b32, #263b60);
+  background: linear-gradient(160deg,#101b32,#263b60);
   color: white;
-  font-family: Arial, sans-serif;
+  font-family: Arial,sans-serif;
   display: flex;
   justify-content: center;
   padding: 18px;
@@ -32,10 +30,7 @@ body {
   text-align: center;
 }
 
-h1 {
-  color: #a9d8ff;
-  margin-bottom: 4px;
-}
+h1 { color: #a9d8ff; }
 
 .status {
   color: #8ee6b0;
@@ -60,7 +55,7 @@ h1 {
 }
 
 @keyframes respirar {
-  0%, 100% { transform: translateY(0); }
+  0%,100% { transform: translateY(0); }
   50% { transform: translateY(-5px); }
 }
 
@@ -96,86 +91,274 @@ button {
   margin: 4px;
 }
 
-button:active {
-  background: #24558e;
-}
+button:active { background: #24558e; }
+
+#chamada.ativa { background: #b64d68; }
 </style>
 </head>
 
 <body>
 <div class="app">
 
-  <h1>Rem AI ♡</h1>
-  <div class="status">● Online</div>
+<h1>Rem AI ♡</h1>
+<div class="status" id="status">● Online</div>
 
-  <div class="character">
-    <img
-      src="a_clean_png_style_anime_illustration_on_a_transpar(1).png"
-      alt="Rem"
-    >
-  </div>
+<div class="character">
+  <img id="rem" src="feliz.png" alt="Rem">
+</div>
 
-  <div class="chat" id="chat">
-    <strong>Rem:</strong>
-    Olá! Que bom ter você aqui! 💙
-  </div>
+<div class="chat" id="chat">
+<strong>Rem:</strong> Olá! Que bom ter você aqui! 💙
+</div>
 
-  <input
-    id="mensagem"
-    type="text"
-    placeholder="Digite sua mensagem..."
-  >
+<input id="mensagem" type="text"
+placeholder="Digite sua mensagem...">
 
-  <button onclick="enviar()">Enviar</button>
-  <button onclick="ouvir()">🔊 Ouvir resposta</button>
+<button onclick="enviarTexto()">Enviar</button>
+<button id="chamada" onclick="alternarChamada()">
+🎙️ Iniciar chamada
+</button>
+<button onclick="ouvirNovamente()">🔊 Ouvir resposta</button>
 
 </div>
 
 <script>
-let ultimaResposta = "Olá! Que bom conversar com você!";
+const rem = document.getElementById("rem");
+const chat = document.getElementById("chat");
+const campo = document.getElementById("mensagem");
+const statusEl = document.getElementById("status");
+const botaoChamada = document.getElementById("chamada");
 
-function enviar() {
-  const campo = document.getElementById("mensagem");
-  const chat = document.getElementById("chat");
-  const texto = campo.value.trim();
+let ultimaResposta = "Olá! Que bom ter você aqui!";
+let chamadaAtiva = false;
+let falando = false;
+let reconhecimento = null;
+let intervaloGestos = null;
+let expressaoAtual = "feliz";
+let piscando = false;
 
-  if (!texto) return;
+const gestos = [
+  "gesto_01.png","gesto_02.png",
+  "gesto_03.png","gesto_04.png",
+  "gesto_05.png","gesto_06.png",
+  "gesto_07.png","gesto_08.png"
+];
 
+function imagem(nome) {
+  rem.src = nome;
+}
+
+function expressao(nome) {
+  expressaoAtual = nome;
+  if (!piscando && !falando) imagem(nome + ".png");
+}
+
+function piscar() {
+  if (falando || piscando) return;
+  piscando = true;
+  imagem("piscando.png");
+
+  setTimeout(() => {
+    piscando = false;
+    if (!falando) imagem(expressaoAtual + ".png");
+  }, 180);
+}
+
+function piscadasNaturais() {
+  const proxima = 2500 + Math.random() * 3500;
+  setTimeout(() => {
+    piscar();
+    piscadasNaturais();
+  }, proxima);
+}
+piscadasNaturais();
+
+function escolherExpressao(texto) {
+  const t = texto.toLowerCase();
+
+  if (/obrigad|amo|gosto|feliz|legal|ótim|bom/.test(t))
+    return "feliz";
+
+  if (/raiva|irritad|chatead|discordo|não gostei/.test(t))
+    return "irritada";
+
+  if (/triste|sozinh|difícil|mal|problema/.test(t))
+    return "triste";
+
+  if (/vergonh|bonita|linda|fofa/.test(t))
+    return "envergonhada";
+
+  if (/surpres|sério|nossa|uau/.test(t))
+    return "surpresa";
+
+  if (/pens|por quê|como assim|será/.test(t))
+    return "pensativa";
+
+  return "feliz";
+}
+
+function responder(texto) {
+  const t = texto.toLowerCase();
+  expressao(escolherExpressao(texto));
+
+  if (/oi|olá|e aí|bom dia|boa noite/.test(t))
+    return "Olá! Que bom conversar com você! 💙";
+
+  if (/como você está|tudo bem/.test(t))
+    return "Estou bem! E estou pronta para conversar com você!";
+
+  if (/rem/.test(t))
+    return "Sim? Estou ouvindo você!";
+
+  if (/obrigad/.test(t))
+    return "Não precisa agradecer! Fico feliz em ajudar!";
+
+  if (/triste|mal|sozinh/.test(t))
+    return "Entendo. Quer me contar um pouco mais sobre o que aconteceu?";
+
+  if (/tchau|até mais/.test(t))
+    return "Até mais! Estarei aqui quando voltar!";
+
+  return "Entendi! Me conta mais sobre isso. Quero compreender melhor o que você está dizendo!";
+}
+
+function mostrarMensagem(usuario, resposta) {
   chat.innerHTML =
-    "<strong>Você:</strong> " + escapar(texto) +
-    "<br><br><strong>Rem:</strong> " +
-    "Ainda estou aprendendo a conversar com você! 💙";
-
-  ultimaResposta = "Ainda estou aprendendo a conversar com você!";
-  campo.value = "";
+    "<strong>Você:</strong> " + escapar(usuario) +
+    "<br><br><strong>Rem:</strong> " + escapar(resposta);
 }
 
 function escapar(texto) {
-  return texto.replace(/[&<>"']/g, function(c) {
-    return {
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#039;"
-    }[c];
-  });
+  return texto.replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",
+    '"':"&quot;","'":"&#039;"
+  })[c]);
 }
 
-function ouvir() {
-  if (!("speechSynthesis" in window)) {
-    alert("Seu navegador não oferece leitura de voz.");
+function falar(texto) {
+  if (!("speechSynthesis" in window)) return;
+
+  speechSynthesis.cancel();
+  if (reconhecimento) {
+    try { reconhecimento.stop(); } catch(e) {}
+  }
+
+  ultimaResposta = texto;
+  falando = true;
+  imagem("falando.png");
+
+  intervaloGestos = setInterval(() => {
+    const gesto = gestos[Math.floor(Math.random() * gestos.length)];
+    imagem(gesto);
+  }, 1800);
+
+  const voz = new SpeechSynthesisUtterance(texto);
+  voz.lang = "pt-BR";
+  voz.rate = 1;
+
+  voz.onend = () => {
+    falando = false;
+    clearInterval(intervaloGestos);
+    imagem(expressaoAtual + ".png");
+    if (chamadaAtiva) iniciarEscuta();
+  };
+
+  voz.onerror = () => {
+    falando = false;
+    clearInterval(intervaloGestos);
+    imagem(expressaoAtual + ".png");
+    if (chamadaAtiva) iniciarEscuta();
+  };
+
+  speechSynthesis.speak(voz);
+}
+
+function enviarTexto() {
+  const texto = campo.value.trim();
+  if (!texto) return;
+
+  const resposta = responder(texto);
+  mostrarMensagem(texto, resposta);
+  campo.value = "";
+  falar(resposta);
+}
+
+campo.addEventListener("keydown", e => {
+  if (e.key === "Enter") enviarTexto();
+});
+
+function ouvirNovamente() {
+  falar(ultimaResposta);
+}
+
+const Reconhecedor =
+  window.SpeechRecognition || window.webkitSpeechRecognition;
+
+if (Reconhecedor) {
+  reconhecimento = new Reconhecedor();
+  reconhecimento.lang = "pt-BR";
+  reconhecimento.continuous = true;
+  reconhecimento.interimResults = false;
+
+  reconhecimento.onresult = evento => {
+    const resultado = evento.results[evento.results.length - 1];
+    if (!resultado.isFinal) return;
+
+    const texto = resultado[0].transcript.trim();
+    if (!texto || !chamadaAtiva) return;
+
+    const resposta = responder(texto);
+    mostrarMensagem(texto, resposta);
+    falar(resposta);
+  };
+
+  reconhecimento.onerror = evento => {
+    if (evento.error === "not-allowed") {
+      statusEl.textContent = "Microfone sem permissão";
+      chamadaAtiva = false;
+      atualizarBotao();
+    }
+  };
+
+  reconhecimento.onend = () => {
+    if (chamadaAtiva && !falando) iniciarEscuta();
+  };
+}
+
+function iniciarEscuta() {
+  if (!chamadaAtiva || falando || !reconhecimento) return;
+  try { reconhecimento.start(); } catch(e) {}
+}
+
+function alternarChamada() {
+  if (!reconhecimento) {
+    alert("O reconhecimento de voz não está disponível neste navegador. Tente o Google Chrome.");
     return;
   }
 
-  speechSynthesis.cancel();
+  chamadaAtiva = !chamadaAtiva;
 
-  const fala = new SpeechSynthesisUtterance(ultimaResposta);
-  fala.lang = "pt-BR";
-  fala.rate = 1;
-  speechSynthesis.speak(fala);
+  if (chamadaAtiva) {
+    iniciarEscuta();
+    statusEl.textContent = "● Chamada ativa";
+  } else {
+    try { reconhecimento.stop(); } catch(e) {}
+    speechSynthesis.cancel();
+    falando = false;
+    clearInterval(intervaloGestos);
+    imagem(expressaoAtual + ".png");
+    statusEl.textContent = "● Online";
+  }
+
+  atualizarBotao();
+}
+
+function atualizarBotao() {
+  botaoChamada.textContent = chamadaAtiva
+    ? "⏹ Encerrar chamada"
+    : "🎙️ Iniciar chamada";
+  botaoChamada.classList.toggle("ativa", chamadaAtiva);
 }
 </script>
-
 </body>
 </html>
